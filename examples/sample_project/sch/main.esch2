@@ -1,0 +1,12 @@
+{"type":"DOCHEAD","version":"3.0"}
+{"type":"COMPONENT","attrs":{"designator":"U1","mpn":"STM32F103C8T6","package":"LQFP-48","value":"MCU"}}
+{"type":"COMPONENT","attrs":{"designator":"U2","mpn":"AMS1117-3.3","package":"SOT-223","value":"LDO 3.3V"}}
+{"type":"COMPONENT","attrs":{"designator":"U3","mpn":"LM2596S-5.0","package":"TO-263-5","value":"Buck 5V"}}
+{"type":"COMPONENT","attrs":{"designator":"U4","mpn":"OP07CDR","package":"SOIC-8","value":"精密运放"}}
+{"type":"COMPONENT","attrs":{"designator":"U5","mpn":"MAX485ESA","package":"SOIC-8","value":"RS485"}}
+{"type":"COMPONENT","attrs":{"designator":"U6","mpn":"W25Q64JVSSIQ","package":"SOIC-8","value":"64Mbit Flash"}}
+{"type":"COMPONENT","attrs":{"designator":"R1","mpn":"RC0603FR-0710KL","package":"0603","value":"10k"}}
+{"type":"COMPONENT","attrs":{"designator":"R2","mpn":"RC0603FR-0710KL","package":"0603","value":"10k"}}
+{"type":"COMPONENT","attrs":{"designator":"C1","mpn":"CL10A106KP8NNNC","package":"0603","value":"10uF"}}
+{"type":"WIRE","net":"3V3","points":[[100,200],[300,200]]}
+{"type":"NETLABEL","net":"GND"}
