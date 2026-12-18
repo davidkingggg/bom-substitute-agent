@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+eco-report.md
+.env
