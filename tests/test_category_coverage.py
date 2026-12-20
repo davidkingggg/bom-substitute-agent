@@ -90,6 +90,35 @@ class TestCategoryCoverage(unittest.TestCase):
         mpns = [c.mpn for c in self.ds.components]
         self.assertEqual(len(mpns), len(set(mpns)), "MPN 重复")
 
+    def test_dataset_v02_expansion(self):
+        # v0.2（2026-12-20）：45 -> 77 颗，8 类各新增 4 颗，国产替代优先
+        self.assertEqual(len(self.ds.components), 77)
+        self.assertEqual(self.ds.version, "0.2")
+        cats = {}
+        for comp in self.ds.components:
+            cats.setdefault(comp.category, []).append(comp)
+        self.assertEqual({k: len(v) for k, v in cats.items()},
+                         {"ldo": 12, "buck": 11, "opamp": 12, "mcu": 9,
+                          "mosfet_n": 8, "diode": 8, "rs485": 9, "flash": 8})
+        # 新增 32 颗均带来源标注与 lifecycle/price_tier
+        sourced = [c for c in self.ds.components if c.source]
+        self.assertGreaterEqual(len(sourced), 32)
+        for comp in sourced:
+            self.assertIn(comp.lifecycle, {"active", "nrnd", "eol"})
+            self.assertIn(comp.price_tier, {"low", "mid", "high"})
+        # 国产替代场景抽查：停产 LM2596 -> XL1507；STM32 -> CH32V 异构非 pin2pin
+        _, buck_cands = self.candidates("LM2596S-5.0")
+        self.assertIn("XL1507-5.0E1", [c.component.mpn for c in buck_cands])
+        _, mcu_cands = self.candidates("STM32F103C8T6")
+        mcu_by_mpn = {c.component.mpn: c for c in mcu_cands}
+        self.assertEqual(mcu_by_mpn["APM32F103C8T6"].compat, "pin2pin")
+        self.assertNotEqual(mcu_by_mpn["CH32V103C8T6"].compat, "pin2pin")
+        # 国产 SIT3485 为 3.3V 供电，替代 5V MAX485 必须带供电警告
+        _, rs_cands = self.candidates("MAX485ESA")
+        rs_by_mpn = {c.component.mpn: c for c in rs_cands}
+        self.assertTrue(any("供电" in w for w in rs_by_mpn["SIT3485ESA"].warnings))
+        self.assertNotIn("SN65HVD3082EDR", rs_by_mpn)  # 0.2Mbps 不足，排除
+
     def test_ldo_scenario(self):
         orig, cands = self.candidates("AMS1117-3.3")  # 3.3V/1000mA
         self.assert_all_hard_ok(orig, cands)
@@ -125,8 +154,12 @@ class TestCategoryCoverage(unittest.TestCase):
         mpns = [c.component.mpn for c in cands]
         self.assertIn("AO3400A", mpns)              # 30V/5.7A，全面覆盖
         self.assertNotIn("2N7002", mpns)            # 耐压够但电流 0.3A，排除
+        # v0.2 新增国产 CJ3400（30V/5.8A）后 AO3400A 有 pin2pin 候选
+        _, ao_cands = self.candidates("AO3400A")
+        by_mpn = {c.component.mpn: c for c in ao_cands}
+        self.assertEqual(by_mpn["CJ3400"].compat, "pin2pin")
         # 无合格候选时返回空，不放宽硬约束凑数
-        _, none_cands = self.candidates("AO3400A")  # 30V/5.7A 为本类最高
+        _, none_cands = self.candidates("CJ3400")   # 30V/5.8A 为本类最高
         self.assertEqual(none_cands, [])
 
     def test_diode_scenario(self):
@@ -153,9 +186,12 @@ class TestCategoryCoverage(unittest.TestCase):
         by_mpn = {c.component.mpn: c for c in cands}
         self.assertEqual(by_mpn["GD25Q64CSIG"].compat, "pin2pin")
         self.assertIn("W25Q128JVSIQ", by_mpn)       # 容量更大可向下替代
-        # 反向：128Mbit 无更大容量候选，返回空
-        _, none_cands = self.candidates("W25Q128JVSIQ")
-        self.assertEqual(none_cands, [])
+        self.assertIn("PY25Q64HA", by_mpn)          # v0.2 国产同容量候选
+        # v0.2 新增国产 GD25Q128 后，128Mbit 也有等容量 pin2pin 候选
+        _, big_cands = self.candidates("W25Q128JVSIQ")
+        big_by_mpn = {c.component.mpn: c for c in big_cands}
+        self.assertEqual(big_by_mpn["GD25Q128ESIG"].compat, "pin2pin")
+        self.assertNotIn("W25Q32JVSSIQ", big_by_mpn)  # 32Mbit 容量不足，排除
 
 
 if __name__ == "__main__":

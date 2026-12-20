@@ -30,6 +30,7 @@ class Component:
     pinout: str = ""           # 引脚定义标识，同封装同 pinout 才可能 Pin-to-Pin
     params: dict = field(default_factory=dict)  # 类别相关的电气参数
     notes: str = ""
+    source: str = ""           # 参数来源标注（v0.2 起新增条目必填，见 data/SOURCES.md）
 
 
 @dataclass

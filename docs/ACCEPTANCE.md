@@ -6,7 +6,7 @@
 |---|---|---|---|
 | 1 | 解析 .eprj3 工程提取 BOM，兼容 CSV 导入 | `tests/test_parser.py` + 样例工程运行 | ✅ v0.1 |
 | 2 | 停产/NRND/高价/高功耗器件打标 | 样例 ECO 报告扫描表 | ✅ v0.1 |
-| 3 | 参数数据集 ≥40 颗 ≥6 类，硬约束匹配+三级兼容判定 | `tests/test_matcher.py`，`data/SOURCES.md` | ✅ v0.1（45 颗/8 类） |
+| 3 | 参数数据集 ≥40 颗 ≥6 类，硬约束匹配+三级兼容判定 | `tests/test_matcher.py`，`data/SOURCES.md` | ✅ v0.2（77 颗/8 类，2026-12-20 新增 32 颗国产替代优先） |
 | 4 | 外围重算：分压/RC/电感/LDO 电容，E24 靠拢 | `tests/test_recalc_eco.py` | ✅ v0.1 |
 | 5 | 一键生成 Markdown ECO 报告（含数据新鲜度声明） | CLI `analyze` 样例输出 | ✅ v0.1 |
 | 6 | LLM 实测 ≥1 家厂商运行记录（目标 2 家含低成本模型） | 运行记录文件 | 🚧 v0.2 |
