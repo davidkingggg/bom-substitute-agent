@@ -72,7 +72,11 @@ def _hard_filter(orig: Component, cand: Component) -> list[str] | None:
     elif cat == "rs485":
         if n.get("data_rate_mbps", 0) < o.get("data_rate_mbps", 0) * 0.5:
             return None
-        if n.get("supply_v") != o.get("supply_v"):
+        # 宽压供电器件（如 SIT3088E 3.0–5.5V）落在原电源轨内不误报
+        lo, hi = n.get("supply_min_v"), n.get("supply_max_v")
+        if lo is not None and hi is not None and lo <= o.get("supply_v", 0) <= hi:
+            pass
+        elif n.get("supply_v") != o.get("supply_v"):
             warn.append(f"供电 {n['supply_v']}V ≠ 原 {o['supply_v']}V，需改电源轨")
     elif cat == "flash":
         if n.get("capacity_mbit", 0) < o.get("capacity_mbit", 0):

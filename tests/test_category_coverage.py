@@ -175,10 +175,20 @@ class TestCategoryCoverage(unittest.TestCase):
         self.assert_all_hard_ok(orig, cands)
         by_mpn = {c.component.mpn: c for c in cands}
         self.assertIn("SN75176BDR", by_mpn)         # 同 5V 供电
-        self.assertNotIn("SIT3088EESA", by_mpn)     # 0.5Mbps < 1.25，排除
+        # SIT3088EESA 经官方手册复核为 14Mbps/3.0–5.5V 宽压（2026-12-21 修正误记 0.5Mbps）
+        self.assertIn("SIT3088EESA", by_mpn)
+        self.assertFalse(any("供电" in w for w in by_mpn["SIT3088EESA"].warnings))
         # 3.3V 候选可纳入但必须带供电警告
         self.assertTrue(any("供电" in w for w in by_mpn["SP3485EN-L/TR"].warnings))
         self.assertFalse(any("供电" in w for w in by_mpn["SN75176BDR"].warnings))
+
+    def test_rs485_wide_supply_no_false_warning(self):
+        # 宽压候选替代 3.3V 原器件同样不误报供电警告；窄压 5V 候选仍警告
+        _, cands = self.candidates("MAX3485ESA")  # 10Mbps/3.3V
+        by_mpn = {c.component.mpn: c for c in cands}
+        self.assertIn("SIT3088EESA", by_mpn)
+        self.assertFalse(any("供电" in w for w in by_mpn["SIT3088EESA"].warnings))
+        self.assertTrue(any("供电" in w for w in by_mpn["SN75176BDR"].warnings))
 
     def test_flash_scenario(self):
         orig, cands = self.candidates("W25Q64JVSSIQ")  # 64Mbit SPI
